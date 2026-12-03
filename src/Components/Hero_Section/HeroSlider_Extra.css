@@ -1,12 +1,22 @@
-
 /* =========================================
    HERO VIDEO-STYLE SLIDER
-   HeroSection.css ke BAAD import hota hai (jsx me already hai).
-   Purani HeroSection.css badalni nahi padegi.
+   HeroSection.css ke BAAD import hota hai.
 ========================================= */
 
-/* Image ab "lambi website screenshot" hai jo andar scroll hoti hai,
-   isliye purane cover/transition rules override kiye hain */
+.website-image-wrapper {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.website-image-wrapper:active {
+  cursor: grabbing;
+}
+
+.website-image-wrapper:focus-visible {
+  outline: 3px solid #635bff;
+  outline-offset: -3px;
+}
 
 .website-slide .website-image {
   position: absolute;
@@ -15,48 +25,116 @@
 
   width: 100%;
   height: auto;
+  min-height: 100%;
 
-  object-fit: initial;
-  object-position: initial;
+  object-fit: cover;
+  object-position: top;
 
+  transform-origin: center top;
   transition: none;
   will-change: transform;
 
-  user-select: none;
   -webkit-user-drag: none;
 }
 
-/* hover par purana zoom band (video effect ke saath takrata tha) */
-.website-card:hover .website-image {
-  transform: none;
-}
-
-/* Slides: halka blur + zoom ke saath crossfade (scene change jaisa) */
-
+/* Crossfade */
 .website-slide {
   filter: blur(6px);
 
-  transition:
-    opacity 0.8s ease,
-    transform 1s ease,
-    filter 0.8s ease;
+  transition: opacity 0.8s ease, transform 1s ease, filter 0.8s ease;
 }
 
 .website-slide.active {
   filter: blur(0);
 }
 
+/* URL badalte waqt animation */
+.browser-url-text {
+  animation: urlIn 0.45s ease;
+}
+
+@keyframes urlIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* =========================================
-   LIVE BADGE (top-left)
+   LOADING + ERROR
 ========================================= */
 
-.video-badge {
+.slide-loader {
   position: absolute;
+  inset: 0;
+  z-index: 5;
 
+  background: linear-gradient(100deg, #eee 30%, #f8f8f8 50%, #eee 70%);
+  background-size: 200% 100%;
+
+  animation: shimmer 1.3s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.slide-fallback {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  background: linear-gradient(135deg, #635bff, #111);
+  color: #fff;
+}
+
+.slide-fallback strong {
+  font-size: 22px;
+}
+
+.slide-fallback span {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* =========================================
+   BADGE + COUNT
+========================================= */
+
+.video-badge,
+.slide-count {
+  position: absolute;
   top: 14px;
-  left: 14px;
-
   z-index: 10;
+
+  border-radius: 50px;
+
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.video-badge {
+  left: 14px;
 
   display: flex;
   align-items: center;
@@ -64,16 +142,13 @@
 
   padding: 6px 12px 6px 10px;
 
-  border-radius: 50px;
-
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(10px);
-
-  color: #ffffff;
-
-  font-size: 11px;
-  font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.slide-count {
+  right: 14px;
+  padding: 6px 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 .video-rec {
@@ -81,7 +156,6 @@
   height: 8px;
 
   border-radius: 50%;
-
   background: #ff4d4f;
 
   animation: videoRecPulse 1.4s ease-in-out infinite;
@@ -101,16 +175,72 @@
 }
 
 /* =========================================
-   VIDEO CONTROLS (bottom bar)
+   ARROWS
+========================================= */
+
+.slider-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 10;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+
+  cursor: pointer;
+  opacity: 0;
+
+  transform: translateY(-50%);
+  transition: opacity 0.3s ease, background 0.25s ease, color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.slider-arrow-prev {
+  left: 12px;
+}
+
+.slider-arrow-next {
+  right: 12px;
+}
+
+.website-image-wrapper:hover .slider-arrow,
+.website-image-wrapper:focus-within .slider-arrow {
+  opacity: 1;
+}
+
+.slider-arrow:hover {
+  background: #635bff;
+  color: #fff;
+  transform: translateY(-50%) scale(1.08);
+}
+
+/* Touch devices par hover nahi hota */
+@media (hover: none) {
+  .slider-arrow {
+    opacity: 0.85;
+  }
+}
+
+/* =========================================
+   VIDEO CONTROLS
 ========================================= */
 
 .video-controls {
   position: absolute;
-
   left: 0;
   right: 0;
   bottom: 0;
-
   z-index: 10;
 
   display: flex;
@@ -119,15 +249,7 @@
 
   padding: 34px 16px 14px;
 
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
-
-  opacity: 0.92;
-
-  transition: opacity 0.3s ease;
-}
-
-.website-image-wrapper:hover .video-controls {
-  opacity: 1;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
 }
 
 .video-play {
@@ -135,7 +257,6 @@
 
   width: 30px;
   height: 30px;
-
   padding: 0;
 
   display: flex;
@@ -147,11 +268,9 @@
 
   background: rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(8px);
-
-  color: #ffffff;
+  color: #fff;
 
   cursor: pointer;
-
   transition: background 0.25s ease, transform 0.25s ease;
 }
 
@@ -161,16 +280,14 @@
 }
 
 .video-play:focus-visible,
-.video-segment:focus-visible {
-  outline: 2px solid #ffffff;
+.video-segment:focus-visible,
+.slider-arrow:focus-visible {
+  outline: 2px solid #635bff;
   outline-offset: 2px;
 }
 
-/* Segmented progress bar (har website ka apna segment) */
-
 .video-segments {
   flex: 1;
-
   min-width: 0;
 
   display: flex;
@@ -179,80 +296,53 @@
 
 .video-segment {
   position: relative;
-
   flex: 1;
 
   height: 16px;
-
   padding: 0;
 
   border: none;
-
   background: transparent;
-
   cursor: pointer;
 }
 
-.video-segment::before {
+.video-segment::before,
+.video-segment-fill {
   content: "";
 
   position: absolute;
-
   left: 0;
   right: 0;
   top: 6px;
 
   height: 4px;
-
   border-radius: 4px;
-
-  background: rgba(255, 255, 255, 0.35);
-
-  transition: height 0.2s ease, top 0.2s ease;
 }
 
-.video-segment:hover::before {
-  top: 5px;
-
-  height: 6px;
+.video-segment::before {
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .video-segment-fill {
-  position: absolute;
-
-  left: 0;
-  right: 0;
-  top: 6px;
-
-  height: 4px;
-
-  border-radius: 4px;
-
-  background: #ffffff;
+  background: #fff;
 
   transform: scaleX(0);
   transform-origin: left;
-
-  transition: height 0.2s ease, top 0.2s ease;
 }
 
+.video-segment:hover::before,
 .video-segment:hover .video-segment-fill {
   top: 5px;
-
   height: 6px;
 }
 
 .video-time {
   flex-shrink: 0;
 
-  color: #ffffff;
-
+  color: #fff;
   font-size: 11px;
   font-weight: 600;
-
   font-variant-numeric: tabular-nums;
-
-  letter-spacing: 0.02em;
 }
 
 /* =========================================
@@ -260,18 +350,36 @@
 ========================================= */
 
 @media (max-width: 500px) {
+  .video-badge,
+  .slide-count {
+    top: 8px;
+    font-size: 9px;
+    padding: 5px 9px;
+  }
+
   .video-badge {
-    top: 10px;
-    left: 10px;
+    left: 8px;
+  }
 
-    padding: 5px 10px 5px 8px;
+  .slide-count {
+    right: 8px;
+  }
 
-    font-size: 10px;
+  .slider-arrow {
+    width: 28px;
+    height: 28px;
+  }
+
+  .slider-arrow-prev {
+    left: 7px;
+  }
+
+  .slider-arrow-next {
+    right: 7px;
   }
 
   .video-controls {
     gap: 8px;
-
     padding: 28px 10px 10px;
   }
 
@@ -290,7 +398,9 @@
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .video-rec {
+  .video-rec,
+  .slide-loader,
+  .browser-url-text {
     animation: none;
   }
 
